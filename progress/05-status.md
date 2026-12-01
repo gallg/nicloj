@@ -1,12 +1,12 @@
 # Status
 
-As of the initial implementation, the bug-fix pass, and the voxel-storage
-pass in [07-log.md](07-log.md).
+As of the initial implementation, the bug-fix pass, the voxel-storage
+pass and the audit fixes in [07-log.md](07-log.md).
 
 ## Verified
 
 ```
-clojure -M:test                     116 tests, 5340 assertions, 0 failures, 0 errors
+clojure -M:test                     116 tests, 5333 assertions, 0 failures, 0 errors
 python scripts/verify_roundtrip.py  156 files nicloj wrote, all match nibabel
 ```
 
@@ -46,13 +46,13 @@ their world positions), and the array primitives underneath them.
 
 | | Files | Lines |
 | --- | --- | --- |
-| Java modules (`header`, `array`, `affine`) | 12 | 1842 |
-| Clojure modules (`io`, `core`, `api`) | 10 | 1115 |
-| Tests | 7 | 954 |
-| Python harness | 2 | ~400 |
+| Java modules (`header`, `array`, `affine`) | 14 | 2278 |
+| Clojure modules (`io`, `core`, `api`) | 11 | 1357 |
+| Tests | 9 | 1346 |
+| Python harness | 2 | 486 |
 
-Largest single file is `NiftiHeader.java` at 457 lines, most of which is the
-two binary layouts written out field by field. `nicloj/api/image.clj` is 77
+Largest single file is `NiftiHeader.java` at 464 lines, most of which is the
+two binary layouts written out field by field. `nicloj/api/image.clj` is 82
 lines for the whole public surface, because it re-exports through a small macro
 rather than restating docstrings.
 
@@ -74,26 +74,10 @@ copies them through `Store.getLong`, so the file survives unchanged. Converting
 to a *different* integer type still goes through a double and is still lossy.
 Pinned by `large-64-bit-values-survive-a-round-trip` in `nicloj.array-test`.
 
-**No complex or colour voxels.** `complex64`, `complex128`, `rgb24` and
-`rgba32` are recognised in the datatype table so headers describing them parse,
-but decoding raises. `float128` and `complex256` have no Java equivalent and are
-not in the table at all.
-
-**Resampling is nearest or linear only.** `resample-from-to` and
-`resample-to-output` match nibabel exactly at `order` 0 and 1, but there are no
-cubic splines, nibabel's default, and no `smooth-image` or `conform`.
-
-**Auto-derived scalers are not bit-identical to nibabel's.** See
-[03-nibabel-parity.md](03-nibabel-parity.md). Values agree to within a
-quantisation step; the scalers themselves can differ in their last bits.
-
-**Extensions are opaque.** Carried through with their `ecode`, but not parsed
-into the typed forms nibabel offers for AFNI and DICOM payloads.
-
-**No Freesurfer `dim` conventions.** Files using the `dim[1] == -1` large-vector
-hack or the ico7 surface shape read with their literal `dim`.
-
-**Partial reads cover the last axis only.** `load-slab` reads a range of the
-last axis (volumes of a 4D image) without touching the rest; any other crop
-reads the whole block first. Gzipped files are still decompressed up to the
-slab. There is no memory-mapped access.
+**Everything else nibabel does and nicloj does not** — complex and colour voxel
+types, cubic resampling together with `smooth-image` and `conform`, typed
+extension classes, the Freesurfer `dim` conventions, and partial reads other
+than a range of the last axis — is listed in
+[03-nibabel-parity.md](03-nibabel-parity.md) alongside the places where nicloj
+deliberately differs. `load-slab` still decompresses a gzipped file up to the
+slab it wants, and nothing is memory-mapped.

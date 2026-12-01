@@ -157,6 +157,7 @@
         n (peek (hdr/shape (nii/read-header path)))]
     (is (thrown? Exception (nii/load-slab path 0 (inc n))))
     (is (thrown? Exception (nii/load-slab path 2 1)))
+    (is (thrown? Exception (nii/load-slab path 2 2)) "an empty slab would write dim = 0")
     (is (thrown? Exception (nii/load-slab path 0.0 1.5)))))
 
 (deftest a-vox-offset-past-the-end-does-not-allocate-it

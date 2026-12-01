@@ -161,7 +161,9 @@
              (nd/values (ornt/apply-orientation arr [[1 1] [0 1] [2 1]])))))
     (testing "extra axes are carried along"
       (let [arr4 (nd/reshape arr [2 3 2 2])]
-        (is (= [3 2 2 2] (nd/shape (ornt/apply-orientation arr4 [[1 1] [0 1] [2 1]]))))))))
+        (is (= [3 2 2 2] (nd/shape (ornt/apply-orientation arr4 [[1 1] [0 1] [2 1]]))))))
+    (testing "a dropped axis is a NiftiError, not a NullPointerException"
+      (is (thrown? NiftiError (ornt/apply-orientation arr [[0 1] [nil nil] [2 1]]))))))
 
 (deftest points-must-match-the-affine
   (is (thrown? NiftiError (la/apply-affine diag-affine [1 1 1 5])))

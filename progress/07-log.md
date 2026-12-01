@@ -390,3 +390,21 @@ reports no warnings at all.
 
 Kept on purpose: `flat`/`setFlat` (see section 11), the two-argument
 `la/close?` (public in a namespace meant to be used directly), and `version`.
+
+## 16. Audit fixes
+
+An audit of the whole tree, each finding checked against the code. Two were
+real defects and are fixed, each pinned by a test:
+
+- `apply-orientation` compared a dropped axis's `nil` flip with `==` and threw
+  `NullPointerException`. It now skips the flip, so the dropped axis reaches
+  `Orientations.axisPermutation` and raises the same `NiftiError` as
+  `inv-ornt-aff`; `as-reoriented` inherits that.
+- `load-slab` accepted `start == stop`, returning a zero-length last axis that
+  would be written as `dim = 0`. The range must now be non-empty.
+
+Kept on purpose: trailing NULs stripped from extension payloads (nibabel
+parity), the `[1.0 0.0]` fallback for a zero `scl_slope` under `:keep` (the
+writer refuses to write a zero slope), `fdata` sharing the buffer of an
+unscaled image (documented in its docstring), and the clamped `vox_offset`
+(pinned by `a-low-vox-offset-reads-after-the-extender`).

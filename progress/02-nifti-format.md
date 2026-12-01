@@ -76,9 +76,6 @@ For a single file, `vox_offset` is at least `sizeof_hdr + 4`: 352 for NIfTI-1,
 extender, which is where nibabel's fix-up puts it too (nibabel then refuses
 the file; nicloj reads it). A negative `vox_offset` in a pair is an error.
 
-Trailing NUL bytes of an extension's content are padding, and are stripped on
-read as nibabel does; the writer pads again to the 16-byte boundary.
-
 Compression is detected by sniffing the gzip magic `1F 8B` rather than trusting
 the file name, so a mislabelled `.nii` holding compressed bytes still loads.
 Writing compresses when the name ends in `.gz`. Because gzip streams are not
@@ -87,10 +84,12 @@ seekable, reading is always sequential: skip to the offset, then read.
 ## Extensions
 
 After the fixed header comes a four-byte extender. A non-zero first byte means
-extension blocks follow, each `esize:int32, ecode:int32, payload`, padded to a
-multiple of 16 bytes. nicloj parses them into `Extension` records, keeps the
-payload opaque, and writes them back unchanged — including recomputing
-`vox_offset` to make room. In a `.hdr`/`.img` pair, the extension region is
+extension blocks follow, each `esize:int32, ecode:int32, payload`. Trailing NUL
+bytes of a payload are padding and are stripped on read, as nibabel does, so a
+block is rewritten at `8 + payload` rounded up to the next multiple of 16 —
+which can be smaller than the block that was read. The `ecode` and the payload
+are otherwise kept opaque and re-emitted, and `vox_offset` is recomputed to make
+room for the blocks as written. In a `.hdr`/`.img` pair, the extension region is
 simply the rest of the `.hdr` file.
 
 ## Datatypes

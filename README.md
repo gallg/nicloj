@@ -52,7 +52,8 @@ nicloj/core/     Clj    header API, image type, reader/writer, ops
 nicloj/api/      Clj    the public facade
 ```
 
-`progress/` has the design notes, current state and remaining work.
+`progress/` has the design notes, current state and development log; what each
+release contains is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

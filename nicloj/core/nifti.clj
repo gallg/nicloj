@@ -87,7 +87,7 @@
         [^NiftiHeader h offset] (read-struct hdr-path single?)
         shape (hdr/shape h)
         axis (dec (count shape))]
-    (when-not (and (integer? start) (integer? stop) (<= 0 start stop (nth shape axis)))
+    (when-not (and (integer? start) (integer? stop) (<= 0 start) (< start stop) (<= stop (nth shape axis)))
       (throw (NiftiError. (str "slab [" start " " stop ") out of range for shape " shape))))
     (let [per (.dataBytes ^NiftiHeader (hdr/set-shape h (assoc shape axis 1)))
           shift (cond-> (la/identity 4) (< axis 3) (assoc-in [axis 3] (double start)))

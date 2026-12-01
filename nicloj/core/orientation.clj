@@ -69,7 +69,7 @@
             (throw (NiftiError. (str "orientation has " (count ornt) " axes but the data only "
                                      (nd/ndim a)))))
         flipped (reduce (fn [acc [axis [_ flip]]]
-                          (if (== -1 flip) (nd/flip acc axis) acc))
+                          (if (and flip (== -1 flip)) (nd/flip acc axis) acc))
                         a
                         (map-indexed vector ornt))
         perm (vec (Orientations/axisPermutation (->arr ornt)))]

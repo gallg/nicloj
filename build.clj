@@ -7,7 +7,7 @@
 
 (def version
   "nicloj's version. Bump it here, and only here, with each release."
-  "0.1.0")
+  "0.1.5")
 
 (def class-dir "target/classes")
 
